@@ -36,6 +36,27 @@ PORT is the remote debugging port used by chromium (default \${CDP_PORT:-9222})"
     print -- "load-chromium-arrays: created chromiumtitles & chromiumurls arrays"
 }
 
+# Function for printing tabs stored in $chromiumurls & $chromiumtitles
+print-chromium-tabs() {
+    if [[ $@ == *-h* ]]; then
+	print -- "Usage: print-chromium-tabs [ID]...
+Prints URL's and corresponding tab titles in \$chromiumurls & \$chromiumtitles arrays.
+ID's are keys of \$chromiumurls & \$chromiumtitles. If none are given then print all tabs containing webpages."
+	return 1
+    fi
+    local -a ids=("${@}")
+    if (($#==0)); then
+	local -a tids uids
+	tids=( "${(@k)chromiumtitles}" ) uids=( "${(@k)chromiumurls[(R)http*]}" )
+	ids=("${(@o)tids:*uids}")
+    fi
+    for id in "${ids[@]}"; do
+	if [[ -n "${chromiumurls[$id]}" ]]; then
+	    print -r -- "${chromiumurls[$id]}"$'\t'"\"${chromiumtitles[$id]}\""
+	fi
+    done
+}
+
 # Function for closing chromium tabs.
 close-chromium-tabs() {
     local -A opts
