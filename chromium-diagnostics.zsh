@@ -7,6 +7,17 @@
 # ${chromiumtitles[(R)*zsh*]} = ID's of all tabs with titles containing "zsh"
 load-chromium-arrays() {
     emulate -L zsh
+    if ! command -v curl >/dev/null; then
+	print -u2 "required command curl not found!"
+	return 1
+    fi
+    if ! command -v jq >/dev/null; then
+	print -u2 "required command jq not found!"
+	return 1
+    elif ! is-at-least 1.7 $(jq --version); then
+	print -u2 "jq version needs to be > 1.7"
+	return 1
+    fi
     local json out t u w
     local -A opts
     local USAGE="Usage: load-chromium-arrays [-p PORT]
@@ -96,8 +107,16 @@ and ID's are tab ID's obtained from .id fields of chromium debug output at http:
 chromium-tabs-diag() {
     local port iv id raw
     local -A o
-    if ! ( command -v websocat >/dev/null || command -v jq >/dev/null); then
-	print -u2 -- "chromium-tabs-diag requires websocat & jq to work"
+    if ! command -v curl >/dev/null; then
+	print -u2 "required command curl not found!"
+	return 1
+    fi
+    if ! command -v jq >/dev/null; then
+	print -u2 "required command jq not found!"
+	return 1
+    fi
+    if ! command -v websocat >/dev/null; then
+	print -u2 "required command websocat not found!"
 	return 1
     fi
     local USAGE="Usage: chromium-tabs-diag [-i INTERVAL] [-p PORT] [ID]...
