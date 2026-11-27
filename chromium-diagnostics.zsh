@@ -106,7 +106,7 @@ and ID's are tab ID's obtained from .id fields of chromium debug output at http:
 # Function to print diagnostic information about chromium tabs.
 chromium-tabs-diag() {
     local port iv id raw
-    local -A o
+    local -A opts
     if ! command -v curl >/dev/null; then
 	print -u2 "required command curl not found!"
 	return 1
@@ -134,9 +134,9 @@ Output fields:
  NODES: DOM node count
  VIS: visibility state (visible or hidden)
  TITLE: tab title"
-    zparseopts -D -A o p: i: || { print -- $USAGE; return 1 }
-    iv=${o[-i]:-1}
-    port=${o[-p]:-${CDP_PORT:-9222}}
+    zparseopts -D -A opts p: i: || { print -- $USAGE; return 1 }
+    iv=${opts[-i]:-1}
+    port=${opts[-p]:-${CDP_PORT:-9222}}
     if [[ "$@" == *-h* ]]; then
 	print -- $USAGE
 	return 0
