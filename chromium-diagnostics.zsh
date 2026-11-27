@@ -20,7 +20,7 @@ load-chromium-arrays() {
     fi
     local json out t u w
     local -A opts
-    local USAGE="Usage: load-chromium-arrays [-p PORT]
+    local USAGE="Usage: $0 [-p PORT]
 Create assoc arrays named chromiumtitles & chromiumurls whose keys are chromium tab ID's,
 and whose values are tab titles & URLs respectively.
 PORT is the remote debugging port used by chromium (default \${CDP_PORT:-9222})"
@@ -50,7 +50,7 @@ PORT is the remote debugging port used by chromium (default \${CDP_PORT:-9222})"
 # Function for printing tabs stored in $chromiumurls & $chromiumtitles
 print-chromium-tabs() {
     if [[ $@ == *-h* ]]; then
-	print -- "Usage: print-chromium-tabs [ID]...
+	print -- "Usage: $0 [ID]...
 Prints URL's and corresponding tab titles in \$chromiumurls & \$chromiumtitles arrays.
 ID's are keys of \$chromiumurls & \$chromiumtitles. If none are given then print all tabs containing webpages."
 	return 1
@@ -71,7 +71,7 @@ ID's are keys of \$chromiumurls & \$chromiumtitles. If none are given then print
 # Function for closing chromium tabs.
 close-chromium-tabs() {
     local -A opts
-    local USAGE="Usage: close-chromium-tabs [-p PORT] [ID]...
+    local USAGE="Usage: $0 [-p PORT] [ID]...
 where PORT is the remote debugging port used by chromium (default \${CDP_PORT:-9222})
 and ID's are tab ID's obtained from .id fields of chromium debug output at http://localhost:PORT/json/list"
     zparseopts -D -A opts p: || { print -- $USAGE; return 1 }
@@ -119,7 +119,7 @@ chromium-tabs-diag() {
 	print -u2 "required command websocat not found!"
 	return 1
     fi
-    local USAGE="Usage: chromium-tabs-diag [-i INTERVAL] [-p PORT] [ID]...
+    local USAGE="Usage: $0 [-i INTERVAL] [-p PORT] [ID]...
 Show simple diagnostics about chromium browser tabs.
 Arguments:
  INVERVAL is seconds to wait between polling chromium for run time for calculating CPU & JS fields (default 1)
