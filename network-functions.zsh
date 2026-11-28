@@ -15,7 +15,7 @@ Arguments:
   -t TERMINAL: specify a preferred value of \$TERM to try to use on the server pty. If it can't be found in the server's
                terminfo database, then the local value of \$TERM will be tried, followed by xterm-256color then xterm.
                When mosh-server is found this argument is ignored.
-  DESTINATION: may be specified as either [user@]hostname or a URI of the form ssh://[user@]hostname[:port]."
+  DESTINATION: is a destination accepted by ssh. Either [user@]hostname or a URI of the form ssh://[user@]hostname[:port]."
     local -A opts
     zparseopts -D -A opts s: t: h -help || { print -ru2 -- $USAGE; return 1 }
     if (( $+opts[-h] || $+opts[--help] )); then print -r -- $USAGE; return 0; fi
@@ -68,16 +68,24 @@ Arguments:
 # complete hostnames in ~/.ssh/config
 compdef 'compadd -- $(sed -n "/^Host \+[0-9a-zA-Z]/{s/Host \+\(.*\)/\1/p}" ~/.ssh/config)' remotelogin
 
-# Connect to first host:port in list that's available
-function tryhosts()
-{
-    local host port
-    for i in "$@"; do
-        host=${i[(ws/:/)1]}        
-        if [[ $i == *:* ]]; then port=${i[(ws/:/)2]}; else port=22; fi
-        if nc -v -w 1 -z $host $port; then
-            remotesession $host $port
-            break
+# Login to first destination in list that's available
+function tryhosts() {
+    emulate -L zsh -o extendedglob
+    local USAGE="$0 DESTINATION...
+Try logging in to each DESTINATION in turn until success.
+Each DESTINATION is a destination accepted by ssh. Either [user@]hostname or a URI of the form ssh://[user@]hostname[:port]."
+    local dest host hostname port
+    for dest in "$@"; do
+        host=${${dest##*@}[(ws/:/)1]}
+	hostname="${$(ssh -G $host|grep '^hostname ')#hostname }"
+        if [[ $dest == *:[0-9]# ]]; then
+	    port=${${dest##*@}[(ws/:/)2]}
+	else
+	    port="${$(ssh -G $host|grep '^port [0-9]\+')##port }"
+	fi
+        if nc -v -w 1 -z $hostname $port; then
+            remotelogin $dest && break
         fi
     done
 }
+compdef 'compadd -- $(sed -n "/^Host \+[0-9a-zA-Z]/{s/Host \+\(.*\)/\1/p}" ~/.ssh/config)' tryhosts
