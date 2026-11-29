@@ -10,9 +10,10 @@ Various zsh functions grouped by type of task
 | show-process-info         | print the contents of a file in the /proc directory for a given PID (completes PID & file) |
 | describedir               | show description of a standard linux directory (with completion)                           |
 ** chromium-diagnostics.zsh
-| load-chromium-arrays | create assoc arrays chromiumtitles & chromiumurls containing tab ID's as keys, and titles & URLs as values |
-| close-chromium-tabs  | close specified chromium tabs                                                                              |
-| chromium-tabs-diag   | show diagnostic info about specified tabs                                                                  |
+| load-chromium-arrays | create assoc arrays $chromiumtitles & $chromiumurls containing tab ID's as keys, and titles & URLs as values |
+| close-chromium-tabs  | close specified chromium tabs                                                                                |
+| chromium-tabs-diag   | show diagnostic info about specified tabs                                                                    |
+| print-chromium-tabs  | Print URL's and corresponding tab titles in $chromiumurls & $chromiumtitles                                  |
 ** kitty-functions.zsh
 | iplot          | plot a graph in the kitty terminal using gnuplot, e.g: iplot "sin(x)"                         |
 | lsof-ipc-graph | display a graph showing FIFO and UNIX interprocess communication in the kitty terminal window |
